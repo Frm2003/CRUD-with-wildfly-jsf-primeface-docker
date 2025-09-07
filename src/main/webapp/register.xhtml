@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:p="primefaces" xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <style>
+        .tabList {
+            height: 570px;
+            overflow: scroll;
+        }
+
+        .group-form {
+            align-items: center;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .input-form {
+            display: flex;
+            flex-direction: column;
+            margin: 2em;
+            width: 100%;
+        }
+
+        .footer {
+            bottom: 0;
+            padding: 0.5em;
+            position: absolute;
+            left: 0;
+            width: 100%;
+        }
+    </style>
+    <f:metadata>
+        <f:viewParam name="id" value="#{personBean.id}" />
+    </f:metadata>
+    <title>Cadastro de Pessoa</title>
+</h:head>
+<h:body>
+    <ui:include src="/components/menu.xhtml" />
+    <h:form id="formPerson">
+
+        <h1>Cadastro de Pessoa</h1>
+
+        <p:tabView id="tabViewPerson" dynamic="false">
+
+            <!-- Aba Dados Pessoais -->
+            <p:tab title="Dados Pessoais">
+                <p:panelGrid columns="2">
+
+                    <p:outputLabel value="Nome:" for="nome" />
+                    <p:inputText id="nome" value="#{personBean.person.nome}" required="true" />
+
+                    <p:outputLabel value="Tipo:" for="tipo" />
+                    <p:inputText id="tipo" value="#{personBean.person.tipo}" required="true" />
+
+                    <p:outputLabel value="Email Principal:" for="email" />
+                    <p:inputText id="email" value="#{personBean.person.email}">
+                        <f:validateRegex pattern=".+@.+" />
+                    </p:inputText>
+
+                    <p:outputLabel value="Telefone Principal:" for="telefone" />
+                    <p:inputMask id="telefone" value="#{personBean.person.telefone}" mask="(99) 99999-9999" />
+
+                </p:panelGrid>
+            </p:tab>
+
+            <!-- Aba Documentos -->
+            <p:tab title="Documentos">
+                <!-- Botão para adicionar novo documento -->
+                <p:commandButton value="Novo Documento" icon="pi pi-plus"
+                    actionListener="#{personBean.addEmptyDocument}"
+                    update=":formPerson:tabViewPerson:documentTabContainer" process="@this"
+                    styleClass="p-button-sm p-button-info" style="margin-bottom:1rem;" />
+
+                <h:panelGroup id="documentTabContainer" layout="block" class="tabList">
+
+                    <h:panelGroup id="docsWrapper" layout="block">
+                        <ui:repeat value="#{personBean.person.documentos}" var="doc" varStatus="status">
+                            <p:panel header="Documento #{status.index + 1}" style="margin-bottom: 1rem;">
+                                <div class="group-form">
+                                    <div class="input-form">
+                                        <p:outputLabel value="Número:" for="@next" />
+                                        <p:inputText id="numero" value="#{doc.number}" />
+                                    </div>
+
+                                    <div class="input-form">
+                                        <p:outputLabel value="Tipo:" for="@next" />
+                                        <p:inputText id="tipo" value="#{doc.type}" />
+                                    </div>
+
+                                    <div class="input-form">
+                                        <!-- Label invisível só para alinhar com os outros campos -->
+                                        <p:commandButton icon="pi pi-trash" title="Remover Documento"
+                                            actionListener="#{personBean.removeDocument(doc)}"
+                                            update=":formPerson:tabViewPerson:documentTabContainer" process="@this"
+                                            styleClass="p-button-danger p-button-sm" />
+                                    </div>
+                                </div>
+                            </p:panel>
+                        </ui:repeat>
+                    </h:panelGroup>
+                </h:panelGroup>
+            </p:tab>
+
+            <!-- Aba Contatos -->
+            <p:tab title="Contatos">
+
+                <!-- Botão para adicionar novo documento -->
+                <p:commandButton value="Novo Contato" icon="pi pi-plus" actionListener="#{personBean.addEmptyContact}"
+                    update=":formPerson:tabViewPerson:contactTabContainer" process="@this"
+                    styleClass="p-button-sm p-button-info" style="margin-bottom:1rem;" />
+
+                <h:panelGroup id="contactTabContainer" layout="block" class="tabList">
+                    <h:panelGroup id="contactWrapper" layout="block">
+                        <ui:repeat value="#{personBean.person.contatos}" var="contato" varStatus="status">
+                            <p:panel header="Contato #{status.index + 1}" style="margin-bottom:1rem;">
+                                <div class="group-form">
+                                    <div class="input-form">
+                                        <p:outputLabel value="Contato:" for="@next" />
+                                        <p:inputText id="nome" value="#{contato.name}" />
+                                    </div>
+
+                                    <div class="input-form">
+                                        <p:outputLabel value="Telefone:" for="@next" />
+                                        <p:inputMask id="telefone" value="#{contato.telephone}"
+                                            mask="(99) 99999-9999" />
+                                    </div>
+
+                                    <div class="input-form">
+                                        <p:outputLabel value="Email:" for="@next" />
+                                        <p:inputText id="email" value="#{contato.email}">
+                                            <f:validateRegex pattern=".+@.+" />
+                                        </p:inputText>
+                                    </div>
+
+                                    <div class="input-form">
+                                        <p:commandButton icon="pi pi-trash" title="Remover Contato"
+                                            actionListener="#{personBean.removeContact(contato)}"
+                                            update=":formPerson:tabViewPerson:contactTabContainer" process="@this"
+                                            styleClass="p-button-danger p-button-sm" />
+                                    </div>
+                                </div>
+                            </p:panel>
+                        </ui:repeat>
+                    </h:panelGroup>
+                </h:panelGroup>
+            </p:tab>
+
+            <p:tab title="Endereços">
+
+                <!-- Botão para adicionar novo endereço -->
+                <p:commandButton value="Novo Endereço" icon="pi pi-plus" actionListener="#{personBean.addEmptyAddress}"
+                    update=":formPerson:tabViewPerson:addressTabContainer" process="@this"
+                    styleClass="p-button-sm p-button-info" style="margin-bottom:1rem;" />
+
+                <!-- Container da aba de endereços -->
+                <h:panelGroup id="addressTabContainer" layout="block" class="tabList">
+
+                    <h:panelGroup id="addressWrapper" layout="block">
+                        <ui:repeat value="#{personBean.person.enderecos}" var="address" varStatus="status">
+                            <p:panel header="Endereço #{status.index + 1}" style="margin-bottom:1rem;">
+                                <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder">
+
+                                    <p:outputLabel value="Endereço:" />
+                                    <p:inputText value="#{address.address}" style="width:100%;" />
+
+                                    <p:outputLabel value="Número:" />
+                                    <p:inputText value="#{address.number}" style="width:100%;" />
+
+                                    <p:outputLabel value="Cidade:" />
+                                    <p:inputText value="#{address.city}" style="width:100%;" />
+
+                                    <p:outputLabel value="Estado:" />
+                                    <p:inputText value="#{address.state}" style="width:100%;" />
+
+                                    <p:outputLabel value="País:" />
+                                    <p:inputText value="#{address.country}" style="width:100%;" />
+
+                                    <!-- Botão remover -->
+                                    <p:commandButton icon="pi pi-pencil" title="Editar" action="register.xhtml"
+                                        styleClass="p-button-sm p-button-rounded p-button-info">
+                                        <f:param name="id" value="#{person.id}" />
+                                    </p:commandButton>
+                                </p:panelGrid>
+                            </p:panel>
+                        </ui:repeat>
+                    </h:panelGroup>
+
+                </h:panelGroup>
+
+            </p:tab>
+
+        </p:tabView>
+
+        <div class="footer">
+            <p:separator />
+
+            <p:commandButton value="#{personBean.person.id == null ? 'Salvar' : 'Atualizar'}" icon="pi pi-save"
+                action="#{personBean.save}" update="@form" process="@form" styleClass="p-button-success p-button-lg" />
+        </div>
+    </h:form>
+</h:body>
+
+</html>

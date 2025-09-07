@@ -1,0 +1,19 @@
+<!-- /components/menu.xhtml -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:p="primefaces"
+    xmlns:ui="jakarta.faces.facelets">
+
+    <style>
+        .menu-item-active {
+            background-color: #d0e6f8 !important;
+            font-weight: bold;
+        }
+    </style>
+
+    <p:menubar>
+        <p:menuitem value="Listar Pessoas" icon="pi pi-users" outcome="index.xhtml"
+            styleClass="#{facesContext.viewRoot.viewId eq '/index.xhtml' ? 'menu-item-active' : ''}" />
+        <p:menuitem value="Cadastrar Nova Pessoa" icon="pi pi-user" outcome="register.xhtml"
+            styleClass="#{facesContext.viewRoot.viewId eq '/register.xhtml' ? 'menu-item-active' : ''}" />
+    </p:menubar>
+
+</ui:composition>

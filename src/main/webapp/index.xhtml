@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:p="http://primefaces.org/ui" xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <title>Pessoas</title>
+</h:head>
+
+<h:body>
+    <!-- Menu incluído -->
+    <ui:include src="/components/menu.xhtml" />
+
+    <h:form id="form">
+
+        <!-- 🔍 Campo de filtro por nome -->
+        <p:inputText id="nomeFiltro" value="#{personBean.nomeFiltro}" placeholder="Digite o nome" />
+        <p:commandButton value="Pesquisar" action="#{personBean.pesquisar}" update="form" icon="pi pi-search"
+            style="margin-left:8px;" />
+
+        <!-- 🧾 Tabela com dados -->
+        <p:dataTable id="personTable" var="person" value="#{personBean.findAll()}" lazy="true" paginator="true"
+            rows="10" rowsPerPageTemplate="5,10,20" paginatorPosition="bottom" selectionMode="single"
+            rowKey="#{person.id}" widgetVar="personTableWidget">
+
+            <p:column headerText="ID" sortBy="#{person.id}">
+                <h:outputText value="#{person.id}" />
+            </p:column>
+
+            <p:column headerText="Nome" sortBy="#{person.nome}">
+                <h:outputText value="#{person.nome}" />
+            </p:column>
+
+            <p:column headerText="Tipo" sortBy="#{person.tipo}">
+                <h:outputText value="#{person.tipo}" />
+            </p:column>
+
+            <p:column headerText="Email" sortBy="#{person.email}">
+                <h:outputText value="#{person.email}" />
+            </p:column>
+
+            <p:column headerText="Telefone" sortBy="#{person.telefone}">
+                <h:outputText value="#{person.telefone}" />
+            </p:column>
+
+            <p:column headerText="Ações" style="width:120px; text-align:center;">
+                <h:link outcome="register.xhtml" title="Visualizar"
+                    styleClass="p-button p-button-sm p-button-rounded p-button-info">
+                    <f:param name="id" value="#{person.id}" />
+                    <i class="pi pi-eye" />
+                </h:link>
+                <p:commandButton icon="pi pi-trash" title="Excluir" styleClass="p-button-danger p-button-sm"
+                    action="#{personBean.prepareDelete(person.id)}" update="confirmForm" process="@this"
+                    oncomplete="PF('confirmDialog').show()" />
+            </p:column>
+
+        </p:dataTable>
+    </h:form>
+
+    <h:form id="confirmForm">
+        <p:confirmDialog widgetVar="confirmDialog" header="Confirmação" message="Deseja realmente excluir esta pessoa?"
+            severity="alert" appendTo="@(body)">
+
+            <p:commandButton value="Sim" styleClass="p-button-danger" action="#{personBean.delete(personBean.id)}"
+                update="form:personTable, confirmForm" />
+
+            <p:commandButton value="Não" onclick="PF('confirmDialog').hide()" type="button" />
+        </p:confirmDialog>
+    </h:form>
+
+</h:body>
+
+</html>

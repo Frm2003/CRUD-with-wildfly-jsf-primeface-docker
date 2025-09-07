@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_DB: app_db
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+    ports:
+      - "5432:5432"
+    networks:
+      - app-network
+
+  wildfly:
+    build:
+      context: ./modules
+    container_name: wildfly
+    command:
+      - "/opt/jboss/wildfly/bin/standalone.sh"
+      - "-b"
+      - "0.0.0.0"
+      - "-bmanagement"
+      - "0.0.0.0"
+    ports:
+      - "8080:8080"     # HTTP
+      - "9990:9990"     # Admin Console
+    depends_on:
+      - db
+    networks:
+      - app-network
+    environment:
+      - POSTGRES_HOST=db
+
+networks:
+  app-network:
+    driver: bridge
